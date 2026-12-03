@@ -53,11 +53,13 @@ jobs:
         run: |
           mkdir -p assets/photos
           rsync --archive --delete --exclude='.gitkeep' photo-library/photos/ assets/photos/
+          python -m pip install --quiet --disable-pip-version-check "Pillow>=10,<14"
           python - <<'PY'
           import hashlib
           import json
           import re
           from pathlib import Path
+          from PIL import Image, ImageOps
 
           source = Path("photo-library/photos")
           destination = Path("assets/photos/gallery.json")
@@ -69,9 +71,9 @@ jobs:
               "cosplay/Megan.png": "megan-fantasy-cosplay-portrait.png",
               "meet the photographer in cosplay.png": "stay-tilted-photographer-elf-cosplay.png",
               "music-events/live event no editing.png": "live-stage-performance-magenta-lighting.png",
-              "portraits/_MG_9049.jpg": "candlelit-elf-cosplay-portrait.jpg",
+              "portraits/_MG_9049.jpg": "portraits/candlelit-elf-cosplay-portrait.jpg",
               "Studio table.png": "studio-props-quill-blue-glass.png",
-              "Current Theme/Cloudy Dreams.jpeg": "cloudy-dreams-studio-set.jpeg",
+              "Current Theme/Cloudy Dreams.jpeg": "Current Theme/cloudy-dreams-studio-set.jpeg",
           }
           for original_name, seo_name in file_name_overrides.items():
               original = Path("assets/photos") / original_name
@@ -79,6 +81,38 @@ jobs:
               if original.exists():
                   renamed.parent.mkdir(parents=True, exist_ok=True)
                   original.replace(renamed)
+
+          photo_root = Path("assets/photos")
+          preserved_png = photo_root / "stay-tilted-photographer-elf-cosplay.png"
+          converted_files = set()
+          for image_path in sorted(photo_root.rglob("*")):
+              if not image_path.is_file() or image_path == preserved_png:
+                  continue
+              if image_path.relative_to(photo_root).parts[0].casefold() == "current theme":
+                  continue
+              if image_path.suffix.casefold() not in {".avif", ".webp", ".jpg", ".jpeg", ".png", ".bmp"}:
+                  continue
+              temporary_path = image_path.with_name(image_path.name + ".tmp")
+              output_path = image_path.with_suffix(".webp")
+              if output_path.exists() and output_path != image_path:
+                  raise SystemExit(f"Cannot convert {image_path}: output already exists: {output_path}")
+              with Image.open(image_path) as source_image:
+                  oriented_image = ImageOps.exif_transpose(source_image)
+                  if oriented_image.width <= 2000:
+                      continue
+                  output_height = max(1, round(oriented_image.height * 2000 / oriented_image.width))
+                  resized_image = oriented_image.resize((2000, output_height), Image.Resampling.LANCZOS)
+                  mode = "RGBA" if "A" in resized_image.getbands() else "RGB"
+                  converted_image = resized_image.convert(mode)
+                  save_options = {"format": "WEBP", "quality": 80, "method": 6}
+                  if "icc_profile" in oriented_image.info:
+                      save_options["icc_profile"] = oriented_image.info["icc_profile"]
+                  converted_image.save(temporary_path, **save_options)
+              temporary_path.replace(output_path)
+              relative_path = image_path.relative_to(photo_root).as_posix()
+              if output_path != image_path:
+                  image_path.unlink()
+              converted_files.add(relative_path)
 
           category_labels = {
               "anime-manga": "Anime & Manga",
@@ -157,6 +191,8 @@ jobs:
                   continue
               seen_images.add(fingerprint)
               output_file = file_name_overrides.get(relative.as_posix(), relative.as_posix())
+              if output_file in converted_files:
+                  output_file = Path(output_file).with_suffix(".webp").as_posix()
               gallery.append({
                   "file": output_file,
                   "caption": caption[0].upper() + caption[1:],
