@@ -132,7 +132,7 @@
   var setLibraryPhoto = function (image, photo, alt) {
     if (!image || !photo) return;
     var imagePath = 'assets/photos/' + safePhotoPath(photo.file);
-    image.alt = typeof alt === 'string' ? alt : photo.caption;
+    image.alt = typeof alt === 'string' ? alt : (photo.alt || photo.caption);
     if (image.dataset.libraryPhoto === 'featured') {
       var caption = image.closest('.hero-photo').querySelector('.photo-caption');
       if (caption) caption.textContent = photo.caption;
@@ -159,7 +159,32 @@
               !/^[A-Za-z0-9_][A-Za-z0-9 _-]*(?:\/[A-Za-z0-9_][A-Za-z0-9 _-]*)*\.(avif|webp|jpe?g|png|gif|bmp)$/i.test(photo.file)) {
             throw new Error('Photo manifest contains an invalid entry.');
           }
+          if (photo.alt !== undefined && typeof photo.alt !== 'string') throw new Error('Photo alt text must be a string.');
+          if (photo.tags !== undefined && (!Array.isArray(photo.tags) || !photo.tags.every(function (tag) { return typeof tag === 'string'; }))) {
+            throw new Error('Photo tags must be an array of strings.');
+          }
         });
+        if (gallery) {
+          var imageSchema = document.createElement('script');
+          imageSchema.type = 'application/ld+json';
+          imageSchema.textContent = JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'ItemList',
+            name: 'Stay Tilted cosplay, portrait and event photography gallery',
+            itemListElement: photos.map(function (photo, index) {
+              var image = {
+                '@type': 'ImageObject',
+                name: photo.caption,
+                description: photo.alt || photo.caption,
+                contentUrl: new URL('assets/photos/' + safePhotoPath(photo.file), document.baseURI).href,
+                creator: { '@type': 'Organization', name: 'Stay Tilted' }
+              };
+              if (Array.isArray(photo.tags) && photo.tags.length) image.keywords = photo.tags.join(', ');
+              return { '@type': 'ListItem', position: index + 1, item: image };
+            })
+          });
+          document.head.appendChild(imageSchema);
+        }
         var featuredPhoto = photos[0];
         setLibraryPhoto(document.querySelector('[data-library-photo="featured"]'), featuredPhoto);
         setLibraryPhoto(document.querySelector('[data-library-photo="comparison-base"]'), featuredPhoto);
@@ -182,7 +207,7 @@
           button.setAttribute('aria-label', 'View larger: ' + photo.caption);
           var image = new Image();
           image.src = imagePath;
-          image.alt = photo.caption;
+          image.alt = photo.alt || photo.caption;
           image.loading = 'lazy';
           image.decoding = 'async';
           image.addEventListener('error', function () {
@@ -299,7 +324,7 @@
         var themeImage = document.getElementById('theme-image');
         if (typeof theme.image === 'string' && theme.image) {
           themeImage.src = safePhotoPath(theme.image);
-          themeImage.alt = 'The ' + theme.name + ' set in the studio';
+          themeImage.alt = theme.imageAlt || 'The ' + theme.name + ' set in the studio';
         }
         themeCard.hidden = false;
       })

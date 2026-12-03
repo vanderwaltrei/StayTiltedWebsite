@@ -1,43 +1,92 @@
 [
   {
-    "file": "_MG_9167.jpg",
-    "caption": "MG 9167",
+    "file": "white-haired-cosplay-portrait-candlelight.jpg",
+    "caption": "Candlelit fantasy cosplay portrait",
+    "alt": "White-haired cosplayer posing with patterned arm markings beside candlelight in a dark gothic studio.",
+    "tags": [
+      "cosplay portrait",
+      "gothic portrait photography",
+      "fantasy cosplay",
+      "Springs Gauteng"
+    ],
     "category": "other",
     "categoryLabel": "Other"
   },
   {
-    "file": "anime-manga/anime cosplay shoot in my studio.png",
-    "caption": "A quiet moment between worlds",
+    "file": "anime-manga/anime-inspired-open-book-cosplay-portrait.png",
+    "caption": "An anime-inspired moment over an open book",
+    "alt": "Anime-inspired portrait of a dark-haired cosplayer leaning over an open book on a studio table.",
+    "tags": [
+      "anime-inspired portrait",
+      "cosplay photography",
+      "creative portrait",
+      "Springs Gauteng"
+    ],
     "category": "anime-manga",
     "categoryLabel": "Anime & Manga"
   },
   {
-    "file": "cosplay/Megan.png",
-    "caption": "A little drama in full bloom",
+    "file": "cosplay/megan-fantasy-cosplay-portrait.png",
+    "caption": "Megan in a white-haired fantasy look",
+    "alt": "Megan in a white-haired fantasy cosplay holding a dark flower against a candlelit backdrop.",
+    "tags": [
+      "cosplay portrait",
+      "fantasy portrait",
+      "portrait photography",
+      "Springs Gauteng"
+    ],
     "category": "cosplay",
     "categoryLabel": "Cosplay"
   },
   {
-    "file": "meet the photographer in cosplay.png",
-    "caption": "The person behind the lens, in character",
+    "file": "stay-tilted-photographer-elf-cosplay.png",
+    "caption": "The photographer steps in front of the lens",
+    "alt": "Stay Tilted photographer Neon in white-haired elf cosplay, seated beside candles in the studio.",
+    "tags": [
+      "photographer portrait",
+      "elf cosplay",
+      "studio photography",
+      "Springs Gauteng"
+    ],
     "category": "other",
     "categoryLabel": "Other"
   },
   {
-    "file": "music-events/live event no editing.png",
-    "caption": "A voice rising through the lights",
+    "file": "music-events/live-stage-performance-magenta-lighting.png",
+    "caption": "A voice rising through the stage lights",
+    "alt": "Performer singing onstage in a glittering black outfit under magenta lights.",
+    "tags": [
+      "live event photography",
+      "stage performance",
+      "music photography",
+      "Gauteng"
+    ],
     "category": "music-events",
     "categoryLabel": "Music Events"
   },
   {
-    "file": "portraits/_MG_9049.jpg",
-    "caption": "MG 9049",
+    "file": "portraits/candlelit-elf-cosplay-portrait.jpg",
+    "caption": "A quiet moment by candlelight",
+    "alt": "White-haired elf cosplayer seated beside candles in a dark, atmospheric portrait.",
+    "tags": [
+      "elf cosplay",
+      "fantasy portrait",
+      "cosplay photography",
+      "Springs Gauteng"
+    ],
     "category": "portraits",
     "categoryLabel": "Portraits"
   },
   {
-    "file": "Studio table.png",
+    "file": "studio-props-quill-blue-glass.png",
     "caption": "Props, pages, and a touch of blue",
+    "alt": "A silver quill, handwritten pages and a glowing blue glass arranged on a dark studio table.",
+    "tags": [
+      "studio still life",
+      "photography studio",
+      "themed studio set",
+      "Springs Gauteng"
+    ],
     "category": "other",
     "categoryLabel": "Other"
   }

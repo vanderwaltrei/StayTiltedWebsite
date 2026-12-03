@@ -63,6 +63,22 @@ jobs:
           destination = Path("assets/photos/gallery.json")
           gallery = []
           seen_images = set()
+          file_name_overrides = {
+              "_MG_9167.jpg": "white-haired-cosplay-portrait-candlelight.jpg",
+              "anime-manga/anime cosplay shoot in my studio.png": "anime-inspired-open-book-cosplay-portrait.png",
+              "cosplay/Megan.png": "megan-fantasy-cosplay-portrait.png",
+              "meet the photographer in cosplay.png": "stay-tilted-photographer-elf-cosplay.png",
+              "music-events/live event no editing.png": "live-stage-performance-magenta-lighting.png",
+              "portraits/_MG_9049.jpg": "candlelit-elf-cosplay-portrait.jpg",
+              "Studio table.png": "studio-props-quill-blue-glass.png",
+              "Current Theme/Cloudy Dreams.jpeg": "cloudy-dreams-studio-set.jpeg",
+          }
+          for original_name, seo_name in file_name_overrides.items():
+              original = Path("assets/photos") / original_name
+              renamed = Path("assets/photos") / seo_name
+              if original.exists():
+                  renamed.parent.mkdir(parents=True, exist_ok=True)
+                  original.replace(renamed)
 
           category_labels = {
               "anime-manga": "Anime & Manga",
@@ -73,13 +89,33 @@ jobs:
               "portraits": "Portraits",
           }
           caption_overrides = {
-              "anime-manga/anime cosplay shoot in my studio.png": "A quiet moment between worlds",
-              "cosplay/Megan.png": "A little drama in full bloom",
-              "halloween/anime cosplay shoot in my studio.png": "A quiet moment between worlds",
-              "meet the photographer in cosplay.png": "The person behind the lens, in character",
-              "music-events/live event no editing.png": "A voice rising through the lights",
-              "portraits/anime cosplay shoot in my studio.png": "A quiet moment between worlds",
+              "_MG_9167.jpg": "Candlelit fantasy cosplay portrait",
+              "anime-manga/anime cosplay shoot in my studio.png": "An anime-inspired moment over an open book",
+              "cosplay/Megan.png": "Megan in a white-haired fantasy look",
+              "halloween/anime cosplay shoot in my studio.png": "An anime-inspired moment over an open book",
+              "meet the photographer in cosplay.png": "The photographer steps in front of the lens",
+              "music-events/live event no editing.png": "A voice rising through the stage lights",
+              "portraits/_MG_9049.jpg": "A quiet moment by candlelight",
+              "portraits/anime cosplay shoot in my studio.png": "An anime-inspired moment over an open book",
               "Studio table.png": "Props, pages, and a touch of blue",
+          }
+          alt_overrides = {
+              "_MG_9167.jpg": "White-haired cosplayer posing with patterned arm markings beside candlelight in a dark gothic studio.",
+              "anime-manga/anime cosplay shoot in my studio.png": "Anime-inspired portrait of a dark-haired cosplayer leaning over an open book on a studio table.",
+              "cosplay/Megan.png": "Megan in a white-haired fantasy cosplay holding a dark flower against a candlelit backdrop.",
+              "meet the photographer in cosplay.png": "Stay Tilted photographer Neon in white-haired elf cosplay, seated beside candles in the studio.",
+              "music-events/live event no editing.png": "Performer singing onstage in a glittering black outfit under magenta lights.",
+              "portraits/_MG_9049.jpg": "White-haired elf cosplayer seated beside candles in a dark, atmospheric portrait.",
+              "Studio table.png": "A silver quill, handwritten pages and a glowing blue glass arranged on a dark studio table.",
+          }
+          tag_overrides = {
+              "_MG_9167.jpg": ["cosplay portrait", "gothic portrait photography", "fantasy cosplay", "Springs Gauteng"],
+              "anime-manga/anime cosplay shoot in my studio.png": ["anime-inspired portrait", "cosplay photography", "creative portrait", "Springs Gauteng"],
+              "cosplay/Megan.png": ["cosplay portrait", "fantasy portrait", "portrait photography", "Springs Gauteng"],
+              "meet the photographer in cosplay.png": ["photographer portrait", "elf cosplay", "studio photography", "Springs Gauteng"],
+              "music-events/live event no editing.png": ["live event photography", "stage performance", "music photography", "Gauteng"],
+              "portraits/_MG_9049.jpg": ["elf cosplay", "fantasy portrait", "cosplay photography", "Springs Gauteng"],
+              "Studio table.png": ["studio still life", "photography studio", "themed studio set", "Springs Gauteng"],
           }
 
           for image in sorted(source.rglob("*"), key=lambda path: path.as_posix().casefold()):
@@ -113,14 +149,19 @@ jobs:
               )
               if not caption:
                   raise SystemExit(f"Image filename needs a descriptive name: {image.name}")
+              alt = alt_overrides.get(relative.as_posix(), caption)
+              tags = tag_overrides.get(relative.as_posix(), [category_label + " photography", "Stay Tilted", "Springs Gauteng"])
               with image.open("rb") as image_file:
                   fingerprint = hashlib.file_digest(image_file, "sha256").digest()
               if fingerprint in seen_images:
                   continue
               seen_images.add(fingerprint)
+              output_file = file_name_overrides.get(relative.as_posix(), relative.as_posix())
               gallery.append({
-                  "file": relative.as_posix(),
+                  "file": output_file,
                   "caption": caption[0].upper() + caption[1:],
+                  "alt": alt,
+                  "tags": tags,
                   "category": category,
                   "categoryLabel": category_label,
               })
