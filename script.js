@@ -263,6 +263,8 @@
           return /^https:\/\/www\.instagram\.com\/(p|reel)\/[A-Za-z0-9_-]+\/?(\?.*)?$/.test(line);
         }).slice(0, 12);
         if (!urls.length) return;
+        var igHeading = document.getElementById('ig-heading');
+        if (igHeading) igHeading.hidden = false;
         urls.forEach(function (url) {
           var post = document.createElement('blockquote');
           post.className = 'instagram-media';
