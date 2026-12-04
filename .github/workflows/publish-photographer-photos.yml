@@ -98,12 +98,13 @@ jobs:
                   raise SystemExit(f"Cannot convert {image_path}: output already exists: {output_path}")
               with Image.open(image_path) as source_image:
                   oriented_image = ImageOps.exif_transpose(source_image)
-                  if oriented_image.width <= 2000:
+                  if oriented_image.width <= 2000 and image_path.stat().st_size <= 300 * 1024:
                       continue
-                  output_height = max(1, round(oriented_image.height * 2000 / oriented_image.width))
-                  resized_image = oriented_image.resize((2000, output_height), Image.Resampling.LANCZOS)
-                  mode = "RGBA" if "A" in resized_image.getbands() else "RGB"
-                  converted_image = resized_image.convert(mode)
+                  if oriented_image.width > 2000:
+                      output_height = max(1, round(oriented_image.height * 2000 / oriented_image.width))
+                      oriented_image = oriented_image.resize((2000, output_height), Image.Resampling.LANCZOS)
+                  mode = "RGBA" if "A" in oriented_image.getbands() else "RGB"
+                  converted_image = oriented_image.convert(mode)
                   save_options = {"format": "WEBP", "quality": 80, "method": 6}
                   if "icc_profile" in oriented_image.info:
                       save_options["icc_profile"] = oriented_image.info["icc_profile"]
